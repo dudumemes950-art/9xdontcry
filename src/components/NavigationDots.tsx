@@ -12,7 +12,6 @@ const sections = [
 
 const NavigationDots = () => {
   const [active, setActive] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     const container = document.getElementById("scroll-container");
@@ -38,22 +37,13 @@ const NavigationDots = () => {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!isPlaying) return;
-    const interval = setInterval(() => {
-      // Find current active from DOM actually, or just use state
-      setActive((prev) => {
-        const next = (prev + 1) % sections.length;
-        document.getElementById(sections[next].id)?.scrollIntoView({ behavior: "smooth" });
-        return next;
-      });
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isPlaying]);
-
   const scrollTo = (id: string) => {
-    setIsPlaying(false); // Stop playing if user interacts
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const scrollToNext = () => {
+    const nextIdx = (active + 1) % sections.length;
+    document.getElementById(sections[nextIdx].id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -73,15 +63,13 @@ const NavigationDots = () => {
       ))}
       
       <button 
-        onClick={() => setIsPlaying(!isPlaying)}
+        onClick={scrollToNext}
         className="mt-4 p-2 rounded-full glass border border-[#c8aa78] border-opacity-30 hover:bg-[#c8aa78] hover:bg-opacity-20 transition-all text-[#c8aa78] flex items-center justify-center animate-pulse"
-        title={isPlaying ? "Pausar apresentação" : "Iniciar apresentação automática"}
+        title="Rolar para a próxima seção"
       >
-        {isPlaying ? (
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-        ) : (
-          <svg className="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        )}
+        <svg className="w-4 h-4 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+        </svg>
       </button>
     </nav>
   );
